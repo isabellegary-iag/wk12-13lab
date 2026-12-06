@@ -5,6 +5,7 @@
 # Session Data files
 .RData
 .RDataTmp
+/Week12-13 data/
 
 # User-specific files
 .Ruserdata
