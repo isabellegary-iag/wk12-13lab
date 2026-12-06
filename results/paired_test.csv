@@ -1,0 +1,2 @@
+mean_diff_served,ci_low,ci_high,t_stat,df,p_value,days_demand_better,days_tied,days_even_better
+40.04,36.54950954582855,43.53049045417144,22.761284634534025,99,4.002730915853634e-41,100,0,0

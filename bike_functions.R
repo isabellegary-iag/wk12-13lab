@@ -272,8 +272,8 @@ simulate_arrival_rates <- function(rates,
       acceptance_probability <- hourly_rate / M
       
       # Draw uniform random number and accept/reject
-      if ((length(acceptance_probability) == 1) &
-          (!is.na(acceptance_probability)) &
+      if ((length(acceptance_probability) == 1) &&
+          (!is.na(acceptance_probability)) &&
           (runif(1) < acceptance_probability) ){
         
         # Add accepted arrival to table
