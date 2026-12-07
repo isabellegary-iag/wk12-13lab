@@ -1,5 +1,7 @@
 library(testthat)
+library(lubridate)
 source("../bike_functions.R")
+# if the libraries are in the source, you don't need them again
 set.seed(1560)
 
 # Rate estimation: 
@@ -25,17 +27,24 @@ rate_test_df <- data.frame(
 test_that("Estimated rates match hand calculation", {
   output <- estimate_arrival_rates(rate_test_df, "2022-02-01", "2022-02-03")
   expect_equal(nrow(output), 24)
+  # make sure the output has one row per hour (0-23)
   hour8 <- output[output$hour == 8,]
+  # From Feb 1-Feb 3, hour 8 has 1 trip (over 2 days)
+  # Rate = 0.5
   expect_equal(hour8$observed_rate, 0.5)
+  # Bike was only available at half of the time
   expect_equal(hour8$availability, 0.5)
+  # Actual demand is observed / availability 
   expect_equal(hour8$rate, 1)
 })
 
 test_that("zero availability gives NA rate", {
   out <- estimate_arrival_rates(rate_test_df, "2022-02-01", "2022-02-03")
   h3 <- out[out$hour == 3, ]
+  # At hour 3, there were no trps and no available bikes
   expect_equal(h3$observed_rate, 0)
   expect_equal(h3$availability, 0)
+  # Returns NA for demand 
   expect_true(is.na(h3$rate))
 })
 
@@ -44,7 +53,7 @@ test_that("zero availability gives NA rate", {
 # Compare average counts over repeated simulations with the expected counts.
 
 s <- as.POSIXct("2022-02-16 00:00:00", tz = "UTC")
-e <- s + 86400                                    # one full day
+e <- s + 86400 # one full day
 # rate table for a single pair A -> B, with one rate per hour (0-23)
 mk_rates <- function(r) data.frame(origin = "A", 
                                    destination = "B",
@@ -53,6 +62,7 @@ mk_rates <- function(r) data.frame(origin = "A",
 
 test_that("zero rates produce no requests", {
   output <- simulate_arrival_rates(mk_rates(rep(0, 24)), s, e)
+  # makes an empty table (no requests)
   expect_equal(nrow(output), 0)
   expect_named(output, c("origin", "destination", "arrival_time"))
 })
@@ -80,6 +90,7 @@ test_that("acceptance probabilities: hours with rate 0 get no requests", {
                                               rep(0, 15))), s, e)
   expect_gt(nrow(output), 0)
   # all simulated arrivals should occur in hour 8
+  # hours with rate 0 have probability 0 / 10 (that hour's rate divided by max rate)
   expect_true(all(hour(output$arrival_time) == 8))
 })
 
@@ -87,6 +98,8 @@ test_that("average count over repeated simulations matches expected count", {
   # Constant rate 2 per hour for 24 hours -> expected 2 * 24 = 48 requests/day.
   # With 100 days the standard error of the mean is sqrt(48/100) ~ 0.7,
   # so a tolerance of 3 is about 4 standard errors
+  # this is because the average of 100 days should be close to 48
+  # variance = the mean (48), SE equals sqrt(48/100) --> 0.69
   counts <- replicate(100, nrow(
     simulate_arrival_rates(mk_rates(rep(2, 24)), s, e)))
   expect_lt(abs(mean(counts) - 48), 3)
@@ -107,7 +120,8 @@ test_that("demand placement matches hand calculation", {
                c(A = 6, B = 3, C = 1))
   even <- make_placements(place_rates, 10, weighted = FALSE)
   # whole fleet should be used
-  expect_equal(sum(even), 10)                  
+  expect_equal(sum(even), 10)  
+  expect_true(all(even %in% c(3, 4)))
 })
 
 

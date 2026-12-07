@@ -304,7 +304,7 @@ simulate_arrival_rates <- function(rates,
 #' @return named numeric vector of bikes per station, summing to fleet.
 #' Includes every station that appears as an origin or destination.
 make_placements <- function(rates, fleet, weighted) {
-  # list of stations (either origin or desination)
+  # list of stations (either origin or destination)
   stations <- sort(unique(c(rates$origin, rates$destination)))
   n <- length(stations)
   if (!weighted) {
@@ -377,3 +377,13 @@ evaluate_placement <- function(placement, requests) {
          requests$origin[!served],
          levels = names(placement))))
 }
+
+# More information about evaluate placements:
+# stopifnot(...) makes sure every station mentioned in the requests appears in the placement
+# sorts requests by time, set up tracking (inv - a copy of placement that keeps a running count of the bikes at each station as the day goes on)
+# served - list of TRUE/FALSE values per request, starts with all as FALSE
+# go through requests one at a time (looks at their origin and destination)
+# if there is at least one bike at origin --> bike leaves and request is TRUE
+# if origin is empty --> nothing changes in inv and request stays FALSE
+# returns a summary list of served, unserved, total (number of request),
+# final_inventroy, unserved_by_station
